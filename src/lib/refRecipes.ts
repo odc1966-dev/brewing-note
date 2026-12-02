@@ -3,13 +3,16 @@
 // 원문에 없는 값은 null(화면에 "–"), 출처끼리 다르거나 한계가 있으면 note 에 적었다.
 // 설명(intent)은 원문을 옮긴 것이 아니라 앱에서 요약한 말이다.
 import type { RecipeStep } from "./types";
+import { DOC_RECIPES } from "./refRecipesDoc";
 
-export type RefGroup = "champion" | "kcomp" | "apac" | "trend" | "barista" | "brand" | "roaster" | "korea" | "custom";
+export type RefGroup = "champion" | "kcomp" | "apac" | "coditor" | "yongcham" | "trend" | "barista" | "brand" | "roaster" | "korea" | "custom";
 
 export const REF_GROUPS: { id: RefGroup; label: string }[] = [
   { id: "champion", label: "세계 대회 우승·결선" },
   { id: "kcomp", label: "국내 대회 우승자" },
   { id: "apac", label: "아시아·태평양 100대 카페(한국)" },
+  { id: "coditor", label: "커디터 드리퍼 도감(김승백)" },
+  { id: "yongcham", label: "용챔(정형용)" },
   { id: "trend", label: "요즘 많이 쓰는 레시피" },
   { id: "barista", label: "바리스타·유튜버" },
   { id: "brand", label: "장비 회사" },
@@ -70,7 +73,7 @@ function S(spec: Spec[], bloom = true): RecipeStep[] {
 
 const HCG = (path: string) => ({ label: "Honest Coffee Guide 정리", url: `https://honestcoffeeguide.com/brew-recipes/${path}` });
 
-export const REF_RECIPES: RefRecipe[] = [
+const BASE_RECIPES: RefRecipe[] = [
   // ───────── 세계 대회 우승자 ─────────
   {
     id: "kasuya-46",
@@ -2162,6 +2165,9 @@ export const REF_RECIPES: RefRecipe[] = [
     sources: [{ label: "Con Todo Coffee — V60 Iced Coffee Guide", url: "https://contodocoffee.com/blogs/con-todo-coffee-blog/brew-the-perfect-v60-iced-coffee-a-step-by-step-guide" }],
   },
 ];
+
+/** 직접 조사한 레시피 + 사용자 제공 문서에서 옮긴 레시피(refRecipesDoc.ts) */
+export const REF_RECIPES: RefRecipe[] = [...BASE_RECIPES, ...DOC_RECIPES];
 
 export const REF_COUNTS = {
   total: REF_RECIPES.length,

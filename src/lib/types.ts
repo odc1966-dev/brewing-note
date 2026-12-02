@@ -116,6 +116,7 @@ export interface SavedRecipe {
   memo?: string; // 내 메모
   fromRef?: string; // 참고 레시피에서 복사했으면 그 id
   fromName?: string; // 복사해 온 레시피의 만든 사람·이름
+  dripper?: string; // 드리퍼 이름(레시피 탭 드리퍼별 묶기용)
 }
 
 /** 타이머 안내 단계: at 초에 시작, 물을 누적 pct% 까지 (0 이면 물 안내 없음) */

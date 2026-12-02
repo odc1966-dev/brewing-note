@@ -22,7 +22,7 @@ export function savedAsRef(s: SavedRecipe, nickname: string): RefRecipe {
     author: s.fromName ? `${nickname || "나"} · ${s.fromName}에서 복사` : nickname || "나",
     group: "custom",
     serve: s.serve ?? "HOT",
-    brewer: s.method || "핸드드립",
+    brewer: s.dripper || s.method || "핸드드립",
     dose: s.dose,
     water: s.water,
     ice: s.ice ?? null,
@@ -71,6 +71,7 @@ export function toSaved(e: RecipeEntry): SavedRecipe {
     memo: e.kind === "my" ? e.saved?.memo ?? "" : "",
     fromRef: e.kind === "my" ? e.saved?.fromRef : e.key,
     fromName: e.kind === "my" ? e.saved?.fromName : `${r.author} ${r.name}`,
+    dripper: r.brewer,
   };
 }
 

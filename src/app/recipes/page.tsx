@@ -1,11 +1,12 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Plus, Search } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { REF_GROUPS } from "@/lib/refRecipes";
+import { DRIPPER_KINDS, dripperKey } from "@/lib/dripper";
 import { allEntries, type RecipeEntry } from "@/lib/recipeLib";
 import { FolderList, type Group } from "@/components/FolderGroups";
 import RecipeCard from "@/components/RecipeCard";
@@ -13,6 +14,8 @@ import { Empty, Header, Segment } from "@/components/ui";
 
 type Tab = "mine" | "ref";
 type Serve = "all" | "HOT" | "ICE";
+type By = "dripper" | "source";
+const BY_KEY = "bn-recipes-by";
 
 function Recipes() {
   const router = useRouter();
@@ -20,6 +23,18 @@ function Recipes() {
   const settings = useStore((s) => s.settings);
   const [q, setQ] = useState("");
   const [serve, setServe] = useState<Serve>("all");
+  const [by, setBy] = useState<By>("dripper");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem(BY_KEY) === "source") setBy("source");
+    } catch {}
+  }, []);
+  const changeBy = (b: By) => {
+    setBy(b);
+    try {
+      localStorage.setItem(BY_KEY, b);
+    } catch {}
+  };
 
   const entries = useMemo(() => allEntries(settings), [settings]);
   const query = q.trim().toLowerCase();
@@ -30,12 +45,23 @@ function Recipes() {
   const mine = entries.filter((e) => e.kind === "my");
   const others = entries.filter((e) => e.kind !== "my");
   const shownMine = mine.filter(pass).sort((a, b) => (b.saved?.createdAt ?? 0) - (a.saved?.createdAt ?? 0));
-  const groups: Group<RecipeEntry>[] = REF_GROUPS.map((g) => ({
-    key: g.id,
-    label: g.label,
-    items: others.filter((e) => e.r.group === g.id && pass(e)),
-    latest: "",
-  })).filter((g) => g.items.length > 0);
+  const byDripper = (list: RecipeEntry[]): Group<RecipeEntry>[] =>
+    DRIPPER_KINDS.map((d) => ({
+      key: "d-" + d.key,
+      label: d.label,
+      items: list.filter((e) => dripperKey(e.r.brewer) === d.key && pass(e)),
+      latest: "",
+    })).filter((g) => g.items.length > 0);
+  const groups: Group<RecipeEntry>[] =
+    by === "dripper"
+      ? byDripper(others)
+      : REF_GROUPS.map((g) => ({
+          key: g.id,
+          label: g.label,
+          items: others.filter((e) => e.r.group === g.id && pass(e)),
+          latest: "",
+        })).filter((g) => g.items.length > 0);
+  const mineGroups = byDripper(shownMine);
 
   const count = (list: RecipeEntry[], s: Serve) => list.filter((e) => s === "all" || e.r.serve === s).length;
   const base = tab === "mine" ? mine : others;
@@ -88,14 +114,32 @@ function Recipes() {
           ))}
         </div>
 
+        <div className="mt-3 flex items-center gap-2">
+          <span className="shrink-0 text-xs text-sub">묶어 보기</span>
+          <div className="flex-1">
+            <Segment
+              options={[
+                { id: "dripper", label: "드리퍼별" },
+                { id: "source", label: tab === "mine" ? "최근 순" : "출처별" },
+              ]}
+              value={by}
+              onChange={changeBy}
+            />
+          </div>
+        </div>
+
         <div className="mt-3">
           {tab === "mine" ? (
             shownMine.length ? (
-              <div className="space-y-2">
-                {shownMine.map((e) => (
-                  <RecipeCard key={e.key} e={e} />
-                ))}
-              </div>
+              by === "dripper" ? (
+                <FolderList groups={mineGroups} render={(e) => <RecipeCard key={e.key} e={e} />} defaultOpen forceOpen={false} resetKey={tab + by} />
+              ) : (
+                <div className="space-y-2">
+                  {shownMine.map((e) => (
+                    <RecipeCard key={e.key} e={e} />
+                  ))}
+                </div>
+              )
             ) : (
               <Empty
                 title={query || serve !== "all" ? "찾는 레시피가 없어요" : "아직 내 레시피가 없어요"}
@@ -120,11 +164,11 @@ function Recipes() {
                 render={(e) => <RecipeCard key={e.key} e={e} />}
                 defaultOpen={false}
                 forceOpen={!!query || serve !== "all"}
-                resetKey={tab}
+                resetKey={tab + by}
               />
               <p className="mt-4 px-1 text-[11px] leading-relaxed text-sub">
                 참고 레시피는 공개된 원문(대회 기록·바리스타·로스터리·장비 회사)에서 숫자를 옮기고 설명은 앱에서 요약한 거예요. 레시피마다 출처와 확인 한계를
-                적어 두었어요. 2026년 11월 조사.
+                적어 두었어요. 2026년 11월 조사. 커디터·용챔 폴더는 받은 정리 문서(2026-12)에서 옮겼고 영상 원문과는 아직 대조하지 않았어요.
               </p>
             </>
           ) : (

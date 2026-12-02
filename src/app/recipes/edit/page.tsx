@@ -67,6 +67,7 @@ function Editor() {
         memo: intent.trim(),
         fromRef: prev?.fromRef,
         fromName: prev?.fromName,
+        dripper: brewer.trim() || undefined,
       };
       const list = settings.recipes ?? [];
       await saveSettings({ recipes: prev ? list.map((x) => (x.id === id ? out : x)) : [...list, out] });
