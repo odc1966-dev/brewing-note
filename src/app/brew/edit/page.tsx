@@ -18,6 +18,7 @@ import BrewTimer from "@/components/BrewTimer";
 import GearPicker from "@/components/GearPicker";
 import RecipeEditor from "@/components/RecipeEditor";
 import { cloneSteps } from "@/lib/recipe";
+import { methodOf } from "@/lib/dripper";
 import { findEntry, grindText } from "@/lib/recipeLib";
 import { stockOf } from "@/lib/stock";
 
@@ -47,7 +48,7 @@ function Editor() {
         id: uid(),
         date: today(),
         beanId: last && !beans.find((x) => x.id === last.beanId)?.archived ? last.beanId : "",
-        method: "핸드드립",
+        method: methodOf(r.brewer),
         gearIds: last?.gearIds ?? [],
         dose: r.dose, // 원두량은 레시피 그대로(사용자 결정)
         water: r.water,

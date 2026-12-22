@@ -5,14 +5,14 @@
 import type { RecipeStep } from "./types";
 import type { RefGroup, RefRecipe } from "./refRecipes";
 
-type Sp = [at: string | null, amount: number, styles?: string, memo?: string, label?: string];
+export type Sp = [at: string | null, amount: number, styles?: string, memo?: string, label?: string];
 
 const sec = (t: string) => {
   const [m, s] = t.split(":").map(Number);
   return m * 60 + s;
 };
 
-function steps(spec: Sp[], bloom = true): RecipeStep[] {
+export function steps(spec: Sp[], bloom = true): RecipeStep[] {
   let n = 0;
   return spec.map((x, i) => {
     const isBloom = bloom && i === 0;
@@ -30,7 +30,7 @@ function steps(spec: Sp[], bloom = true): RecipeStep[] {
 }
 
 /** 같은 양을 같은 간격으로 n번: every(5, 60, 40) → 0:00, 0:40, 1:20 … */
-function every(n: number, amount: number, gapSec: number, style = "서클푸어"): Sp[] {
+export function every(n: number, amount: number, gapSec: number, style = "서클푸어"): Sp[] {
   return Array.from({ length: n }, (_, i) => {
     const t = i * gapSec;
     return [`${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`, amount, i === 0 ? "" : style] as Sp;

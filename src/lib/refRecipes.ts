@@ -4,6 +4,7 @@
 // 설명(intent)은 원문을 옮긴 것이 아니라 앱에서 요약한 말이다.
 import type { RecipeStep } from "./types";
 import { DOC_RECIPES } from "./refRecipesDoc";
+import { DRIPPER_RECIPES } from "./refRecipesDrippers";
 
 export type RefGroup = "champion" | "kcomp" | "apac" | "coditor" | "yongcham" | "trend" | "barista" | "brand" | "roaster" | "korea" | "custom";
 
@@ -2167,7 +2168,7 @@ const BASE_RECIPES: RefRecipe[] = [
 ];
 
 /** 직접 조사한 레시피 + 사용자 제공 문서에서 옮긴 레시피(refRecipesDoc.ts) */
-export const REF_RECIPES: RefRecipe[] = [...BASE_RECIPES, ...DOC_RECIPES];
+export const REF_RECIPES: RefRecipe[] = [...BASE_RECIPES, ...DOC_RECIPES, ...DRIPPER_RECIPES];
 
 export const REF_COUNTS = {
   total: REF_RECIPES.length,

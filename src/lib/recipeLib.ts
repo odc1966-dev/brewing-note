@@ -4,6 +4,7 @@ import { REF_RECIPES, type RefRecipe } from "./refRecipes";
 import { cloneSteps } from "./recipe";
 import type { SavedRecipe, Settings } from "./types";
 import { uid } from "./util";
+import { methodOf } from "./dripper";
 
 export type RecipeKind = "ref" | "c" | "my";
 
@@ -59,7 +60,7 @@ export function toSaved(e: RecipeEntry): SavedRecipe {
   return {
     id: uid(),
     name: e.kind === "my" ? `${r.name} (복사)` : r.name,
-    method: "핸드드립",
+    method: methodOf(r.brewer),
     dose: r.dose,
     water: r.water,
     temp: r.temp,
