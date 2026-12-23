@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookmarkPlus, Coffee, ExternalLink, Info, Pencil, Snowflake } from "lucide-react";
 import { saveSettings, useStore } from "@/lib/store";
-import { findEntry, kindLabel, toSaved } from "@/lib/recipeLib";
+import { findEntry, grindText, kindLabel, toSaved } from "@/lib/recipeLib";
+import { clicksToText, e55Of, parseClicks } from "@/lib/grindGuide";
 import { groupLabel, ratioOf } from "@/lib/refRecipes";
 import { Card, ConfirmDelete, Empty, GhostButton, Header, PrimaryButton, Section } from "@/components/ui";
 import RecipeView from "@/components/RecipeView";
@@ -52,6 +53,7 @@ function View() {
     ["굵기", r.grind.desc],
   ];
   const hasGrind = grindParts.some((g) => g[1]);
+  const clicks = parseClicks(grindText(r));
 
   async function copyToMine() {
     const s = toSaved(e!);
@@ -131,6 +133,18 @@ function View() {
               </dl>
             ) : (
               <p className="text-sm text-sub">원문에 분쇄도가 없어요.</p>
+            )}
+            {clicks && (
+              <Link href={`/grind/?c=${Math.round(clicks.from)}`} className="mt-2 block rounded-xl bg-accent-soft px-3 py-2.5 text-sm text-accent">
+                C40 {clicks.from === clicks.to ? clicks.from : `${clicks.from}~${clicks.to}`}클릭 = <b>{clicksToText(clicks)}</b> ›
+                <span className="mt-1 block">
+                  비슷한 굵기의 스타시커 E55 <b>약 {e55Of(clicks.from, settings.e55Match)}{clicks.to !== clicks.from && `~${e55Of(clicks.to, settings.e55Match)}`}눈금</b>
+                  {settings.e55Match ? " (내 기준)" : " (같은 μm 기준)"}
+                </span>
+                <span className="mt-0.5 block text-[11px] leading-snug">
+                  커디터 가이드 환산값{/μm/.test(r.grind.desc ?? "") && "이라 위에 적힌 원문 μm와 다를 수 있어요"}. 적힌 클릭수에서 시작해 맛보며 1~2클릭 조절해 보세요.
+                </span>
+              </Link>
             )}
             {r.grind.grinder && (
               <p className="mt-2 text-[11px] leading-snug text-sub">

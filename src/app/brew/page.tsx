@@ -17,6 +17,7 @@ import ShareSheet from "@/components/ShareSheet";
 import { PhotoStrip } from "@/components/Photos";
 import RecipeView from "@/components/RecipeView";
 import { findEntry } from "@/lib/recipeLib";
+import { clicksToText, parseClicks } from "@/lib/grindGuide";
 import { ScoreChips } from "@/components/Scores";
 
 function View() {
@@ -71,6 +72,7 @@ function View() {
     ["시간", brew.time != null ? fmtTime(brew.time) : "–"],
     ["물 종류", brew.waterType || "–"],
   ];
+  const clicks = parseClicks(brew.grind, used.find((g) => g.kind === "grinder")?.name);
   const showPrev = prev && compareOn;
 
   return (
@@ -146,6 +148,13 @@ function View() {
               </div>
             ))}
           </div>
+          {clicks && (
+            <Link href={`/grind/?c=${Math.round(clicks.from)}`} className="mt-1 flex min-h-9 items-center px-1 text-xs text-accent">
+              <span>
+                분쇄도 <b>{clicksToText(clicks)}</b> · <span className="underline">C40 가이드 보기</span>
+              </span>
+            </Link>
+          )}
           {brew.pours?.length ? (
             <p className="mt-2 px-1 text-xs text-sub">푸어 시각: {brew.pours.map(mmss).join(" · ")}</p>
           ) : null}

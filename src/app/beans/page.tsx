@@ -11,6 +11,7 @@ import { ArchiveItem } from "@/components/ArchiveUI";
 import { BeanItem } from "@/components/Items";
 import { MonthlyPickLink } from "@/components/MonthlyPickLink";
 import { stockOf } from "@/lib/stock";
+import { GrindGuideLink } from "@/components/GrindGuide";
 import { Empty, Header, Segment } from "@/components/ui";
 
 type Tab = "beans" | "archive" | "gear";
@@ -122,6 +123,7 @@ function Beans() {
           </>
         ) : (
           <div className="mt-4">
+            <GrindGuideLink className="mb-4" />
             {gear.length === 0 ? (
               <Empty
                 title="등록한 장비가 없어요"

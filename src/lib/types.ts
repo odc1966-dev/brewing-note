@@ -87,6 +87,7 @@ export interface Settings {
   timerSteps?: TimerStep[];
   recipes?: SavedRecipe[]; // 내 레시피
   recordViews?: { brew?: string; cafe?: string; beans?: string }; // 기록 탭 보기 방식
+  e55Match?: { click: number; dial: number }; // 내 E55 보정: C40 click 과 같은 굵기의 다이얼 숫자
   customRefs?: RefRecipe[]; // 내가 직접 추가한 다른 사람의 레시피
 }
 

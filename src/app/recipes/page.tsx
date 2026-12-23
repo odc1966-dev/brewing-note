@@ -9,6 +9,7 @@ import { REF_GROUPS } from "@/lib/refRecipes";
 import { DRIPPER_KINDS, dripperKey } from "@/lib/dripper";
 import { allEntries, type RecipeEntry } from "@/lib/recipeLib";
 import { FolderList, type Group } from "@/components/FolderGroups";
+import { GrindGuideLink } from "@/components/GrindGuide";
 import RecipeCard from "@/components/RecipeCard";
 import { Empty, Header, Segment } from "@/components/ui";
 
@@ -127,6 +128,8 @@ function Recipes() {
             />
           </div>
         </div>
+
+        <GrindGuideLink className="mt-3" />
 
         <div className="mt-3">
           {tab === "mine" ? (

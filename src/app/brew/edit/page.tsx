@@ -7,7 +7,7 @@ import { upsert, useStore } from "@/lib/store";
 import { EMPTY_FLAVOR, METHODS, tagLabel } from "@/lib/constants";
 import type { Brew, RecipeStep } from "@/lib/types";
 import { fmtTime, mmss, num, parseTime, ratio, today, uid } from "@/lib/util";
-import { ChipSelect, Header, Label, NumBox, PrimaryButton, Stars, TextArea, TextInput } from "@/components/ui";
+import { ChipSelect, GhostButton, Header, Label, Modal, NumBox, PrimaryButton, Stars, TextArea, TextInput } from "@/components/ui";
 import Radar, { FlavorRows } from "@/components/Radar";
 import CupNotePicker from "@/components/CupNotePicker";
 import { ExtraScores, RatingSection } from "@/components/Scores";
@@ -21,6 +21,8 @@ import { cloneSteps } from "@/lib/recipe";
 import { methodOf } from "@/lib/dripper";
 import { findEntry, grindText } from "@/lib/recipeLib";
 import { stockOf } from "@/lib/stock";
+import { clicksToText, e55Of, isE55, parseClicks } from "@/lib/grindGuide";
+import { E55Line, GrindDial, GrindNotes, GrindTable } from "@/components/GrindGuide";
 
 function Editor() {
   const router = useRouter();
@@ -107,6 +109,7 @@ function Editor() {
   const [actual, setActual] = useState<(number | null)[]>(editId ? init.recipeActual ?? [] : []);
   const [photos, setPhotos, commitPhotos] = useDraftPhotos(editId ? init.photos ?? [] : []);
   const [showArchived, setShowArchived] = useState(false);
+  const [guide, setGuide] = useState<number | null>(null); // 분쇄도 가이드 창에서 고른 클릭수
 
   const patch = (p: Partial<Brew>) => setB((x) => ({ ...x, ...p }));
 
@@ -120,6 +123,7 @@ function Editor() {
   const short = stock && num(dose) ? num(dose)! > stock.remaining : false;
   const r = ratio(num(dose), num(water));
   const grinder = gear.find((g) => g.kind === "grinder" && b.gearIds.includes(g.id));
+  const clicks = parseClicks(b.grind, grinder?.name);
 
   async function save() {
     const out: Brew = {
@@ -216,6 +220,10 @@ function Editor() {
           <NumBox label="시간 (분:초)" value={time} onChange={setTime} inputMode="text" placeholder="2:30" />
           <NumBox label="물 종류" value={b.waterType} onChange={(v) => patch({ waterType: v })} inputMode="text" placeholder="생수" />
         </div>
+        <button type="button" onClick={() => setGuide(clicks ? Math.round(clicks.from) : 25)} className="mt-1 block min-h-9 px-1 text-left text-xs text-accent">
+          {clicks && <b>분쇄도 {clicksToText(clicks)} · </b>}
+          <span className="underline">분쇄도 가이드 보기 (C40·E55)</span>
+        </button>
         {iceOn ? (
           <div className="mt-2 flex items-center gap-2">
             <div className="w-1/3">
@@ -244,6 +252,34 @@ function Editor() {
             </button>
           </p>
         )}
+
+        <Modal open={guide !== null} onClose={() => setGuide(null)}>
+          {guide !== null && (
+            <>
+              <h2 className="mb-3 text-center text-[17px] font-bold">분쇄도 가이드</h2>
+              <GrindDial click={guide} onChange={setGuide} />
+              <E55Line click={guide} />
+              <div className="sticky bottom-0 mt-3 grid grid-cols-[1fr_2fr] gap-2 bg-bg py-2">
+                <GhostButton type="button" onClick={() => setGuide(null)}>
+                  닫기
+                </GhostButton>
+                <PrimaryButton
+                  type="button"
+                  onClick={() => {
+                    patch({ grind: isE55(grinder?.name) ? `E55 ${e55Of(guide, settings.e55Match)}` : `코만단테 C40 ${guide}클릭` });
+                    setGuide(null);
+                  }}
+                >
+                  {isE55(grinder?.name) ? `E55 ${e55Of(guide, settings.e55Match)} 적기` : `C40 ${guide}클릭으로 적기`}
+                </PrimaryButton>
+              </div>
+              <div className="mt-2 space-y-4">
+                <GrindTable click={guide} onChange={setGuide} />
+                <GrindNotes />
+              </div>
+            </>
+          )}
+        </Modal>
 
         <Label hint="뜸 들이기 · N차 푸어">브루잉 레시피</Label>
         <RecipeEditor
